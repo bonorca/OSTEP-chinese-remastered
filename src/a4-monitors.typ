@@ -19,7 +19,7 @@
 
 在并发编程（concurrent programming）开始变得重要的那段时间，面向对象编程（object-oriented programming）也在流行起来。毫不奇怪，人们开始考虑怎样把同步（synchronization）融入一种更结构化的编程环境。
 
-由此出现的一种方法就是#strong[管程]（monitor）。管程（monitor）最早由 Per Brinch Hansen 描述 [BH73]，后来又经 Tony Hoare 完善 [H74]，它背后的思想相当简单。来看下面这个假想的管程（monitor），它用 C++ 的记法写成：
+由此出现的一种方法就是#strong[管程]（monitor）。管程（monitor）最早由 Per Brinch Hansen 描述 [BH73]，后来又经 Tony Hoare 完善 [H74]。它背后的思想相当简单。来看下面这个假想的管程（monitor），它用 C++ 的记法写成：
 
 #codefig("D.1", "一个假想的管程类", tag: "fig1", "monitor class account {
   private:
@@ -36,7 +36,7 @@
 
 注意：这是一个“假想的”类，因为 C++ 并不支持管程（monitor），所以 `monitor` 关键字并不存在。不过，Java 确实支持管程（monitor），用的是所谓的#strong[同步]（synchronized）方法。下面我们既会看看怎样在 C/C++ 中做出和管程（monitor）很像的东西，也会看看怎样使用 Java 的同步方法。
 
-在这个例子中，你可能注意到了我们的老朋友：账户，以及往余额里存钱和取钱的例程。你可能还注意到，这些都是#strong[临界区]（critical section）；如果多个线程（thread）同时调用它们，就会出现竞态条件（race condition，也叫竞争条件），可能得到错误的结果。
+你可能注意到，这个例子里又出现了我们的老朋友——账户，以及往余额里存钱、从余额里取钱的例程。你可能还注意到，这些都是#strong[临界区]（critical section）；如果多个线程（thread）同时调用它们，就会出现竞态条件（race condition，也叫竞争条件），可能得到错误的结果。
 
 不过，在管程类（monitor class）里你不会遇到麻烦，因为管程保证#strong[任一时刻只有一个线程能在管程中活动]。因此，上面的例子是一段完全安全、能正常工作的代码；多个线程可以调用 deposit() 或 withdraw()，并且可以放心：互斥（mutual exclusion）是有保证的。
 
@@ -60,7 +60,7 @@
     }
 };")
 
-从这个例子可以看出，管程（monitor）并没有自动替你做太多事。说到底，它只是获取一把锁、再释放它。这样做，我们就满足了管程（monitor）的要求：正如所期望的，任一时刻只有一个线程能在 deposit() 或 withdraw() 中活动。
+从这个例子可以看出，管程（monitor）并没有自动替你做太多事。说到底，它只是获取一把锁、再释放它。这样做，我们就满足了管程（monitor）的要求：任一时刻只有一个线程能在 deposit() 或 withdraw() 中活动，这正是我们想要的。
 
 = D.1 何必用管程？
 
@@ -208,7 +208,7 @@
 
 对于单个有界缓冲区管程（bounded buffer monitor），我们需要考虑四个队列：就绪队列（ready queue）、一个管程队列（monitor queue），以及两个条件变量队列（condition variable queue），一个对应 full 条件，一个对应 empty 条件。为了更好地理解线程库（thread library）是怎样管理这些队列的，我们来展示在生产者/消费者的例子中，线程是怎样在这些队列之间转移的。
 
-在这个例子中，我们一步步走过这样一种情况：某个消费者被唤醒后，却发现没有东西可消费。来看下面的时间线。左边是两个消费者（Con1 和 Con2）和一个生产者（Prod），以及它们各自正在执行哪一行代码；右边是这个例子中我们跟踪的四个队列的状态：可运行进程（process）的就绪队列、叫作 Monitor 的管程锁队列（monitor lock queue），以及 empty 和 full 两个条件变量队列（condition variable queue）。我们还跟踪了时间（t）、正在运行的线程——就绪队列中正在运行的那个线程两边加方括号——以及 fullEntries 的值（FE）。
+在这个例子中，我们一步步走过这样一种情况：某个消费者被唤醒后，却发现没有东西可消费。来看下面的时间线。左边是两个消费者（Con1 和 Con2）和一个生产者（Prod），以及它们各自正在执行哪一行代码；右边是这个例子中我们跟踪的四个队列的状态：可运行进程（process）的就绪队列、叫作 Monitor 的管程锁队列（monitor lock queue），以及 empty 和 full 两个条件变量队列（condition variable queue）。我们还跟踪了时间（t）、正在运行的线程（就绪队列中正在运行的那个线程两边加方括号）以及 fullEntries 的值（FE）。
 
 从时间线可以看出，消费者 2（Con2）抢先溜了进来，消费了可用的数据（t=9..14），而消费者 1（Con1）从 t=1 起就一直在等待 full 条件被发信号，却没能抢先消费。不过，Con1 确实被生产者的信号唤醒了（t=7），因此它会再次运行，尽管等它运行时缓冲区已经空了。如果 Con1 不重新检查状态变量（state variable）fullEntries（t=16），它就会在没有数据可消费时错误地去消费数据。因此，正是这种自然的实现方式，把我们引向了 Mesa 语义（Mesa semantics），而不是 Hoare 语义（Hoare semantics）。
 
@@ -241,7 +241,7 @@
 
 Lampson 和 Redell 对这个问题提出了一个简单的解决办法。他们不用只唤醒一个等待线程的 signal()，而是改用唤醒#emph[所有]等待线程的 #strong[broadcast()]，也就是广播（broadcast）。这样，所有线程都会被唤醒，在上面的例子中，等待 10 字节的线程会发现有 15 字节可用，从而分配成功。
 
-在 Mesa 语义（Mesa semantics）下，使用 broadcast() #emph[总是]正确的，因为所有线程被唤醒后本来就应该重新检查自己关心的条件。不过，这样做可能带来性能问题，所以只应在需要时才用。在这个例子中，一次 broadcast() 可能唤醒几百个等待的线程，结果只有一个能成功继续，其余的又立即阻塞；这个问题有时被称为#strong[惊群]（thundering herd），由于额外发生的那些上下文切换（context switch），代价很高。
+在 Mesa 语义（Mesa semantics）下，使用 broadcast() #emph[总是]正确的，因为所有线程被唤醒后本来就应该重新检查自己关心的条件。不过，这样做可能带来性能问题，所以只应在需要时才用。在这个例子中，一次 broadcast() 可能唤醒几百个等待的线程，结果只有一个能成功继续，其余的又立即阻塞；这个问题有时被称为#strong[惊群]（thundering herd）；它会引发大量额外的上下文切换（context switch），代价很高。
 
 = D.7 用管程实现信号量
 
