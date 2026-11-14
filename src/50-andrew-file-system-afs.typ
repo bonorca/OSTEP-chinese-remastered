@@ -96,7 +96,7 @@ AFSv1 其实还有另外两个问题：服务器之间的负载不均（load imb
 
 AFSv2 引入了#strong[回调]（callback）的概念，以减少客户端与服务器之间的交互次数。回调就是服务器对客户端的一个承诺：客户端缓存的某个文件被修改时，服务器会通知客户端。系统里加入了这份#strong[状态]（state）之后，客户端就不必再联系服务器来确认缓存的文件是否仍然有效。相反，它会认为文件一直有效，直到服务器告诉它并非如此为止；这和#strong[轮询]（polling）与#strong[中断]（interrupts）的区别正好可以类比。
 
-AFSv2 还引入了#strong[文件标识符]（file identifier，#strong[FID]）的概念，它类似于 NFS 的#strong[文件句柄]（file handle），用来代替路径名指定客户端感兴趣的文件。AFS 中的 FID 由卷标识符（volume identifier）、文件标识符（file identifier）和一个“uniquifier”组成（uniquifier 让文件被删除后，卷 ID 和文件 ID 可以被重用）。这样，客户端就不再把完整的路径名发给服务器、让服务器沿路径名查找所需的文件，而是由客户端自己一段一段地遍历路径名，并把结果缓存下来，从而有望减轻服务器的负载。
+AFSv2 还引入了#strong[文件标识符]（file identifier，#strong[FID]）的概念，它类似于 NFS 的#strong[文件句柄]（file handle），用来代替路径名指定客户端感兴趣的文件。AFS 中的 FID 由卷标识符（volume identifier）、文件标识符（file identifier）和一个#strong[唯一化值]（uniquifier）组成（有了唯一化值，文件被删除后，卷 ID 和文件 ID 就可以重用）。这样，客户端就不再把完整的路径名发给服务器、让服务器沿路径名查找所需的文件，而是由客户端自己一段一段地遍历路径名，并把结果缓存下来，从而有望减轻服务器的负载。
 
 例如，假设客户端访问文件 `/home/remzi/notes.txt`，而 `home` 是挂载（mount）到 `/` 上的 AFS 目录，即 `/` 是本地根目录，`home` 及其下面的内容都在 AFS 中。这时，客户端会先 Fetch `home` 的目录内容，放进本地磁盘缓存（local-disk cache），并在 `home` 上建立一个回调。然后，客户端会 Fetch 目录 `remzi`，放进本地磁盘缓存（local-disk cache），并在 `remzi` 上建立一个回调。最后，客户端 Fetch `notes.txt`，把这个普通文件缓存到本地磁盘上，建立一个回调，然后把一个文件描述符（file descriptor）返回给调用它的应用程序。图 50.2 对此做了总结。
 
@@ -122,7 +122,7 @@ AFSv2 还引入了#strong[文件标识符]（file identifier，#strong[FID]）�
 
 = 50.5 缓存一致性
 
-讨论 NFS 时，我们考虑了缓存一致性（cache consistency）的两个方面：#strong[update visibility] 和 #strong[cache staleness]。对于 update visibility，问题是：服务器什么时候会更新为文件的新版本？对于 cache staleness，问题是：服务器有了新版本之后，要过多久客户端才能看到新版本，而不是之前缓存的旧副本？
+讨论 NFS 时，我们考虑了缓存一致性（cache consistency）的两个方面：#strong[更新可见性]（update visibility）和#strong[缓存过时]（cache staleness）。对于更新可见性，问题是：服务器什么时候会更新为文件的新版本？对于缓存过时，问题是：服务器有了新版本之后，要过多久客户端才能看到新版本，而不是之前缓存的旧副本？
 
 由于有回调和整文件缓存（whole-file caching），AFS 提供的缓存一致性（cache consistency）很容易描述和理解。需要考虑两种重要情况：#emph[不同]机器上的进程之间的一致性，以及#emph[同一]台机器上的进程之间的一致性。
 

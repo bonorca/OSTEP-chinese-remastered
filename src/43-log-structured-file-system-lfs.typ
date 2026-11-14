@@ -198,7 +198,7 @@ LFS 在磁盘上正好有这样一个固定的位置，叫作#strong[检查点�
     (214pt, 160pt, 14pt, black), (218pt, 82pt, 20pt, black)),
   addrs: ((40pt, [A0]), (80pt, [A1]), (120pt, [A2]), (160pt, [A3])), h: 36pt))
 
-inode map 的这个片段里，同时包含目录文件 #emph[dir] 和新创建的文件 #emph[f] 的位置信息。因此，访问 inode 号为 $k$ 的文件 `foo` 时，你会先在 inode map（通常缓存在内存中）里查到目录 #emph[dir] 的 inode 在哪里（$A 3$）；然后读取目录的 inode，它给出目录数据的位置（$A 2$）；读取这个数据块，就得到名字到 inode 号的映射（`foo`, $k$）。接着再查一次 inode map，找到 inode 号 $k$ 的位置（$A 1$），最后读取地址 $A 0$ 处所需的数据块。
+inode map 的这个片段里，同时包含目录文件 #emph[dir] 和新创建的文件 `foo` 的位置信息。因此，访问 inode 号为 $k$ 的文件 `foo` 时，你会先在 inode map（通常缓存在内存中）里查到目录 #emph[dir] 的 inode 在哪里（$A 3$）；然后读取目录的 inode，它给出目录数据的位置（$A 2$）；读取这个数据块，就得到名字到 inode 号的映射（`foo`, $k$）。接着再查一次 inode map，找到 inode 号 $k$ 的位置（$A 1$），最后读取地址 $A 0$ 处所需的数据块。
 
 inode map 还解决了 LFS 中另一个严重的问题，叫作#strong[递归更新问题]（recursive update problem）[Z+12]。任何从不原地更新、而是把更新移到磁盘上新位置的文件系统（比如 LFS），都会出现这个问题。
 
