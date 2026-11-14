@@ -123,7 +123,7 @@ thd->proc_info = NULL;")))
 
 这类问题的修复方法通常（但并不总是）很简单。你能想到怎么修复上面的代码吗？
 
-在图 32.3 的解决方案中，我们只是在引用共享变量的地方前后加锁（locking），确保两个线程访问 `proc_info` 字段时都持有锁（`proc_info_lock`）。当然，其他访问这个结构体的代码，也应该先获取这把锁（lock）再访问。
+在图 32.3 的解决方案中，我们只是在访问共享变量的地方前后加锁（locking），确保两个线程访问 `proc_info` 字段时都持有锁（`proc_info_lock`）。当然，其他访问这个结构体的代码，也应该先获取这把锁（lock）再访问。
 
 #figin("32.3", [修复后的原子性违反（#raw("atomicity_fixed.c")）], tag: "fig3", align(left, numbered(
 "pthread_mutex_t proc_info_lock =
