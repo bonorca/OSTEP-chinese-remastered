@@ -130,11 +130,11 @@ VAX 中的页表项（PTE）包含以下各位：一个有效位（valid bit）�
 这种“模拟”访问位的关键，是在降低开销的同时，仍能较好地掌握页的使用情况。操作系统不能太积极地把页标记为不可访问，否则开销会太高；也不能太消极，否则所有页最后都会显示为已访问，操作系统又无从判断该淘汰（evict）哪一页了。
 ]
 
-为了解决这两个问题，开发者提出了#strong[segmented FIFO] 置换策略（replacement policy）[RL81]。思路很简单：每个进程能保留在内存中的页数有一个上限，称为它的#strong[驻留集大小]（resident set size，#strong[RSS]）。这些页都放在一个先进先出（First In, First Out，FIFO）链表（linked list）里；当进程超出它的 RSS 时，就淘汰“最先进入”的那一页。FIFO 显然不需要任何硬件支持，因此很容易实现。
+为了解决这两个问题，开发者提出了#strong[分段 FIFO]（segmented FIFO）置换策略（replacement policy）[RL81]。思路很简单：每个进程能保留在内存中的页数有一个上限，称为它的#strong[驻留集大小]（resident set size，#strong[RSS]）。这些页都放在一个先进先出（First In, First Out，FIFO）链表（linked list）里；当进程超出它的 RSS 时，就淘汰“最先进入”的那一页。FIFO 显然不需要任何硬件支持，因此很容易实现。
 
 当然，正如我们前面看到的，纯 FIFO 的表现并不算好。为了改进 FIFO 的性能，VMS 引入了两个#strong[二次机会链表]（second-chance lists）：一个全局的#emph[干净页空闲链表]（clean-page free list）和一个#emph[脏页链表]（dirty-page list），页在被淘汰出内存之前，会先放到这两个链表里。当进程 P 超出它的 RSS 时，就从该进程自己的 FIFO 中移出一页；如果这一页是干净的（没被修改过），就放到干净页链表（clean-page free list）的末尾；如果是脏的（被修改过），就放到脏页链表（dirty-page list）的末尾。
 
-如果另一个进程 Q 需要一个空闲页（free page），它就从全局干净页空闲链表（clean-page free list）中取走第一个空闲页。不过，如果在这一页被回收#emph[之前]，原来的进程 P 又访问它、发生了缺页，P 就会从空闲链表（free list）或脏页链表（dirty-page list）中把它收回来，从而省掉一次代价高昂的磁盘访问。这两个全局二次机会链表（second-chance list）越大，segmented FIFO 算法的表现就越接近 LRU [RL81]。
+如果另一个进程 Q 需要一个空闲页（free page），它就从全局干净页空闲链表（clean-page free list）中取走第一个空闲页。不过，如果在这一页被回收#emph[之前]，原来的进程 P 又访问它、发生了缺页，P 就会从空闲链表（free list）或脏页链表（dirty-page list）中把它收回来，从而省掉一次代价高昂的磁盘访问。这两个全局二次机会链表（second-chance list）越大，分段 FIFO 算法的表现就越接近 LRU [RL81]。
 
 VMS 用到的另一项优化，也有助于弥补 VMS 页太小的问题。具体来说，页这么小，交换时的磁盘 I/O 可能非常低效，因为磁盘更擅长大块传输。为了让交换 I/O 更高效，VMS 做了许多优化，其中最重要的是#strong[聚集]（clustering）。有了聚集，VMS 会把全局脏页链表（dirty-page list）中的一大批页归到一起，一次性写到磁盘上（这些页也就变干净了）。大多数现代系统都使用聚集：页可以放在交换空间（swap space）中的任意位置，操作系统因此能把页归成组，用次数更少、规模更大的写操作写出去，从而提高性能。
 
