@@ -180,7 +180,7 @@ rc = write(sd, buffer, size);
 #aside[补充：#fsc("Unix") 信号][
 所有现代 #fsc("Unix") 变体都有一套庞大而有趣的基础设施，叫作#strong[信号]。最简单地说，信号提供了一种与进程（process）通信的方式。具体来说，信号可以投递给应用程序；投递信号时，应用程序会停下手头正在做的事，转去运行#strong[信号处理程序]（signal handler），也就是应用程序中处理该信号的某段代码。处理完后，进程就恢复之前的行为。
 
-每个信号都有一个名字，比如 #strong[HUP]（挂起，hang up）、#strong[INT]（中断，interrupt）、#strong[SEGV]（段违规，segmentation violation）等；详情请参阅手册页。有意思的是，有时是内核自己发出信号。例如，你的程序遇到段违规（segmentation violation）时，操作系统会向它发送一个 #strong[SIGSEGV]（给信号名加上前缀 #strong[SIG] 是很常见的做法）；如果你的程序设置了要捕获这个信号，就可以运行一些代码来应对这种出错的行为（这对调试很有帮助）。如果进程没有为某个信号设置处理程序，收到这个信号时就执行默认行为；对于 SEGV，进程会被杀死。
+每个信号都有一个名字，比如 #strong[HUP]（挂起，hang up）、#strong[INT]（中断，interrupt）、#strong[SEGV]（段违规，segmentation violation）等；详情请参阅手册页。有意思的是，有时是内核自己发出信号。例如，你的程序遇到段违规时，操作系统会向它发送一个 #strong[SIGSEGV]（给信号名加上前缀 #strong[SIG] 是很常见的做法）；如果你的程序设置了要捕获这个信号，就可以运行一些代码来应对这种出错的行为（这对调试很有帮助）。如果进程没有为某个信号设置处理程序，收到这个信号时就执行默认行为；对于 SEGV，进程会被杀死。
 
 下面是一个简单的程序，它进入一个无限循环，但在此之前设置了一个信号处理程序来捕获 SIGHUP：
 
