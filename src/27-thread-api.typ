@@ -140,7 +140,7 @@ int main(int argc, char *argv[]) {
 }
 ```))
 
-第三，从线程返回值时一定要格外小心。具体来说，千万不要返回一个指针，让它指向分配在线程调用栈（call stack）上的东西。如果这样做，你觉得会发生什么？（好好想想！）下面是一段危险的代码，是从图 27.2 的例子改出来的。
+第三，从线程返回值时一定要格外小心。具体来说，千万不要返回一个指针，让它指向分配在线程调用栈上的东西。如果这样做，你觉得会发生什么？（好好想想！）下面是一段危险的代码，是从图 27.2 的例子改出来的。
 
 #block(inset: (left: 11pt), numbered(
 "void *mythread(void *arg) {
@@ -160,14 +160,14 @@ int main(int argc, char *argv[]) {
 
 = 27.3 锁
 
-除了创建线程和 join，POSIX 线程库（thread library）提供的下一组最有用的函数，大概就是用#strong[锁]（lock）来为临界区（critical section）提供互斥（mutual exclusion）的那些函数了。为此要用到的最基本的一对例程是：
+除了创建线程和 join，POSIX 线程库（thread library）提供的下一组最有用的函数，大概就是用#strong[锁]来为临界区（critical section）提供互斥（mutual exclusion）的那些函数了。为此要用到的最基本的一对例程是：
 
 ```
 int pthread_mutex_lock(pthread_mutex_t *mutex);
 int pthread_mutex_unlock(pthread_mutex_t *mutex);
 ```
 
-这两个例程应该很容易理解和使用。如果有一段代码是#strong[临界区]（critical section），因而需要保护起来以确保正确运行，锁就非常有用。你大概能想象出代码是什么样子：
+这两个例程应该很容易理解和使用。如果有一段代码是#strong[临界区]，因而需要保护起来以确保正确运行，锁就非常有用。你大概能想象出代码是什么样子：
 
 ```
 pthread_mutex_t lock;
@@ -218,7 +218,7 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex,
 
 = 27.4 条件变量
 
-任何线程库的另一个重要组成部分（POSIX 线程当然也不例外）是#strong[条件变量]（condition variable）。如果线程之间需要以某种方式互相发信号（signal），比如一个线程要等另一个线程做完某件事才能继续，条件变量就很有用。想以这种方式交互的程序，主要用到两个例程：
+任何线程库的另一个重要组成部分（POSIX 线程当然也不例外）是#strong[条件变量]。如果线程之间需要以某种方式互相发信号（signal），比如一个线程要等另一个线程做完某件事才能继续，条件变量就很有用。想以这种方式交互的程序，主要用到两个例程：
 
 ```
 int pthread_cond_wait(pthread_cond_t *cond,
@@ -333,7 +333,7 @@ prompt> gcc -o main main.c -Wall -pthread
 
 + 把其中一行出问题的代码删掉，会发生什么？现在给共享变量的其中一处更新加上锁，然后再给两处更新都加上锁。在这几种情况下，helgrind 分别报告了什么？
 
-+ 现在来看 `main-deadlock.c`。读一读这段代码。它有一个叫作#strong[死锁]（deadlock）的问题（后面会有一章更深入地讨论）。你能看出它可能有什么问题吗？
++ 现在来看 `main-deadlock.c`。读一读这段代码。它有一个叫作#strong[死锁]的问题（后面会有一章更深入地讨论）。你能看出它可能有什么问题吗？
 
 + 现在对这段代码运行 helgrind。helgrind 报告了什么？
 
