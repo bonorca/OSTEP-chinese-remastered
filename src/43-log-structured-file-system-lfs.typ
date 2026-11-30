@@ -251,7 +251,7 @@ else
     // 块 D 是垃圾
 ```
 
-下图描述了这一机制，其中段摘要块（segment summary block，标为 #emph[SS]）记录着地址 $A 0$ 处的数据块实际上属于文件 $k$，偏移量为 $0$。查看 imap 中的 $k$，就能找到这个 inode，并看到它确实指向那个位置。
+下图描述了这一机制，其中段摘要块（标为 #emph[SS]）记录着地址 $A 0$ 处的数据块实际上属于文件 $k$，偏移量为 $0$。查看 imap 中的 $k$，就能找到这个 inode，并看到它确实指向那个位置。
 
 #diagram(disk(((40pt, 26pt, [], [A0:\ (k,0)\ #text(size: 8pt)[SS]], luma(120), false), (66pt, 40pt, [D], none, D, false),
     (106pt, 40pt, [I[k]], [b[0]:A0], W, false), (146pt, 40pt, [imap], [m[k]:A1], W, false)),
