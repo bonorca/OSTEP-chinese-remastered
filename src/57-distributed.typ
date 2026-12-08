@@ -7,9 +7,11 @@
     if local-page() > 1 {
       set text(font: serif, size: 8pt, top-edge: "baseline", bottom-edge: "baseline")
       place(top + left, dx: margin-x, dy: foot-y - 9pt, rect(width: text-width, height: 15pt, fill: white, stroke: none))
-      place(top + left, dx: margin-x, dy: foot-y, box(width: text-width, fsc("Operating Systems [Version 1.10]")))
-      place(top + left, dx: margin-x, dy: foot-y - 4.5pt, box(width: text-width, align(right, fsc("© 2008–23, Arpaci-Dusseau (OSTEP)"))))
-      place(top + left, dx: margin-x, dy: foot-y + 4.5pt, box(width: text-width, align(right, fsc("© 2019–23, Reiher (Security)"))))
+      // 左边仓库地址；两行版权放在右边剩下的空间里居中
+      let lw = measure(repo-link).width
+      place(top + left, dx: margin-x, dy: foot-y, repo-link)
+      place(top + left, dx: margin-x + lw, dy: foot-y - 4.5pt, box(width: text-width - lw, align(center, fsc("© 2008–23, Arpaci-Dusseau (OSTEP)"))))
+      place(top + left, dx: margin-x + lw, dy: foot-y + 4.5pt, box(width: text-width - lw, align(center, fsc("© 2019–23, Reiher (Security)"))))
     }
   })
   it

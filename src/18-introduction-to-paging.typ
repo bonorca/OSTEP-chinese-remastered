@@ -182,23 +182,27 @@ movl 21, %eax
 再来看每个 PTE 的内容。PTE 中有许多不同的位，都值得了解一下。常见的一种是#strong[有效位]（valid bit），表示某个转换是否有效。例如，程序开始运行时，代码和堆位于地址空间的一端，栈位于另一端。中间所有未使用的空间都会被标记为#strong[无效]（invalid）；如果进程试图访问这样的内存，就会陷入操作系统，而操作系统很可能会终止这个进程。因此，有效位对于支持稀疏地址空间至关重要：只需把地址空间中所有未使用的页标记为无效，就不必为这些页分配物理帧，从而节省大量内存。
 
 #fig("18.5", "一个 x86 页表项（PTE）", tag: "fig5", {
-  let u = 9pt
+  // 照原图：32 位按比例画，PFN 占 31–12 位，11–9 位灰色，低 9 位各一格，标签竖排
+  let u = 10pt                // 每一位的宽度
+  let h = 20pt                // 格子高度
+  let y = 11pt                // 格子顶端（上面留给位号）
+  let s = 0.7pt
   let names = ("G", "PAT", "D", "A", "PCD", "PWT", "U/S", "R/W", "P")
-  box(width: 32 * u, height: 32pt, {
-    set text(font: sans, size: 6.5pt)
-    let y = 10pt
-    at(0pt, y, rect(width: 20 * u, height: 18pt, stroke: 0.6pt, align(center + horizon)[PFN]))
-    at(20 * u, y, rect(width: 3 * u, height: 18pt, stroke: 0.6pt, fill: luma(205)))
+  box(width: 32 * u, height: y + h, {
+    set text(font: sans, size: 7pt)
+    at(0pt, y, rect(width: 20 * u, height: h, stroke: s, inset: 0pt, align(center + horizon)[PFN]))
+    at(20 * u, y, rect(width: 3 * u, height: h, stroke: s, inset: 0pt, fill: luma(205)))
     for (i, n) in names.enumerate() {
-      at((23 + i) * u, y, rect(width: u, height: 18pt, stroke: 0.6pt,
-        align(center + horizon, text(size: 5pt, rotate(-90deg, reflow: true, n)))))
+      at((23 + i) * u, y, rect(width: u, height: h, stroke: s, inset: 0pt,
+        align(center + horizon, text(size: 5.5pt, rotate(-90deg, reflow: true, n)))))
     }
-    let num(cell, s, al: center) = at(cell * u - 4pt, 0pt, box(width: u + 8pt, align(al, s)))
-    num(0, "31", al: left)
-    num(19, "12")
-    num(20, "11")
-    num(22, "9")
-    for b in range(9) { num(31 - b, str(b)) }
+    // 位号：31 靠左对齐 PFN 左端，12 靠右对齐 PFN 右端，11、9 对齐灰格两端，8–0 居中在各自格子上
+    let num(x, s, al) = at(x - 15pt, 0pt, box(width: 30pt, align(al, s)))
+    at(0pt, 0pt, [31])
+    at(20 * u - 15pt, 0pt, box(width: 15pt - 1pt, align(right)[12]))
+    at(20 * u + 1pt, 0pt, [11])
+    at(23 * u - 15pt, 0pt, box(width: 15pt - 1pt, align(right)[9]))
+    for b in range(9) { num((31 - b) * u + u / 2, str(b), center) }
   })
 })
 
@@ -235,7 +239,7 @@ PTEAddr = PageTableBaseRegister + (VPN * sizeof(PTE))
 
 在我们的例子中，`VPN_MASK` 设为 0x30（十六进制 30，即二进制 110000），用来从完整的虚拟地址中挑出 VPN 位；`SHIFT` 设为 4，即偏移量的位数，这样就能把 VPN 位移到低位，得到正确的整数虚拟页号。例如，对于虚拟地址 21（010101），掩码运算把它变成 010000，移位再把它变成 01，也就是虚拟页 1，和预期一致。然后，我们用这个值作为索引，在页表基址寄存器指向的 PTE 数组中查找。
 
-知道了 PTE 的物理地址，硬件就可以从内存中把它取出来，从中提取 PFN，再把它和虚拟地址中的偏移量拼接起来，得到所需的物理地址。具体来说，可以理解为把 PFN 左移 `SHIFT` 位，再和偏移量按位或，就得到最终地址，如下所示：
+知道了 PTE 的物理地址，硬件就可以从内存中把它取出来，从中提取 PFN，再把它和虚拟地址中的偏移量拼接起来，得到所需的物理地址。具体做法是：先把 PFN 左移 `SHIFT` 位，把低位腾出来；再与偏移量做按位或运算，把偏移量填进这些低位，就得到了最终的物理地址，如下所示：
 
 ```
 offset   = VirtualAddress & OFFSET_MASK

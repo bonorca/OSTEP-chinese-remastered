@@ -10,7 +10,7 @@
     let at(y, body) = place(top + left, dx: margin-x, dy: y, box(width: text-width, body))
     at(head-y, [#h(1fr) i])
     place(top + left, dx: margin-x, dy: head-y + 3.5pt, line(length: text-width, stroke: 0.4pt))
-    at(foot-y, text(size: 8pt)[#h(1fr) #fsc("© 2008–26, Arpaci-Dusseau")])
+    at(foot-y, foot-line(fsc("© 2008–26, Arpaci-Dusseau")))
   },
 )
 #set text(font: serif, size: body-size, lang: "zh", region: "cn")

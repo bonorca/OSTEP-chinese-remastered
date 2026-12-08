@@ -17,8 +17,7 @@
     } else {
       at(head-y, [前言 #h(1fr) #roman()])
       place(top + left, dx: margin-x, dy: head-y + 3.5pt, line(length: text-width, stroke: 0.4pt))
-      at(foot-y, text(size: 8pt)[
-        #fsc("Operating Systems [Version 1.20]") #h(1fr) #fsc("© 2008–26, Arpaci-Dusseau")])
+      at(foot-y, foot-line(fsc("© 2008–26, Arpaci-Dusseau")))
     }
   },
 )

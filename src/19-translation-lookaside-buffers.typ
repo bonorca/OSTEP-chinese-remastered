@@ -226,19 +226,29 @@ MIPS R4000 支持 32 位地址空间，页大小为 4 KB。因此可以预料，
 MIPS TLB 中还有其他几个有意思的位。其中有一个#emph[全局]位（global，G），用于在进程之间全局共享的页；如果设置了全局位，ASID 就会被忽略。还有 8 位的 #emph[ASID]，操作系统可以用它来区分不同的地址空间，这在前面讲过。给你提个问题：如果同时运行的进程超过 256（$2^8$）个，操作系统该怎么办？此外还有 3 个#emph[一致性]（Coherence，C）位，决定硬件如何缓存这个页，这有点超出本书的范围；一个#emph[脏]位，页被写过之后置位（后面会看到它的用途）；一个#emph[有效]位，告诉硬件这一项中是否存有有效的转换。另外还有一个#emph[页掩码]（page mask）字段（图中没有画出），用于支持多种页大小；后面我们会看到为什么更大的页可能有用。最后，64 位中有一些位没有使用（图中灰色部分）。
 
 #fig("19.4", "一个 MIPS TLB 项", tag: "fig4", {
-  let u = 10pt
-  let row(y, spans) = {
-    for i in range(32) { at(i * u, y, rect(width: u, height: 13pt, stroke: 0.4pt)) }
-    for (a, b, lab, gray) in spans {
-      if gray { at(a * u, y, rect(width: (b - a) * u, height: 13pt, fill: luma(200), stroke: 0.4pt)) }
-      if lab != none { at(a * u, y, box(width: (b - a) * u, height: 13pt, align(center + horizon,
-        box(fill: white, inset: (x: 3pt, y: 1pt), lab)))) }
+  let u = 10pt                      // 每一位的宽度
+  let h = 15pt                      // 每一行的高度
+  let thin = 0.4pt + luma(185)      // 位与位之间的细灰线
+  let thick = 0.9pt                 // 字段边框
+  let row(y, fields) = {
+    for (a, b, lab, gray) in fields {
+      let w = (b - a) * u
+      if gray {
+        at(a * u, y, rect(width: w, height: h, fill: luma(205), stroke: thick))
+      } else {
+        for i in range(a + 1, b) { at(i * u, y, line(end: (0pt, h), stroke: thin)) }
+        at(a * u, y, rect(width: w, height: h, stroke: thick))
+        // 多位字段的标签垫一块白底，挡住穿过文字的细线；1 位字段没有细线，直接写
+        if lab != none { at(a * u, y, box(width: w, height: h, align(center + horizon,
+          if b - a > 1 { box(fill: white, inset: (x: 1.5pt, y: 1pt), lab) } else { lab }))) }
+      }
     }
   }
-  box(width: 32 * u, height: 27pt, {
-    set text(font: sans, size: 7pt)
+  box(width: 32 * u, height: 2 * h, {
+    set text(font: sans, size: 8.5pt)
     row(0pt, ((0, 19, [VPN], false), (19, 20, [G], false), (20, 24, none, true), (24, 32, [ASID], false)))
-    row(13pt, ((0, 2, none, true), (2, 26, [PFN], false), (26, 29, [C], false), (29, 30, [D], false), (30, 31, [V], false), (31, 32, none, true)))
+    row(h, ((0, 2, none, true), (2, 26, [PFN], false), (26, 29, [C], false), (29, 30, [D], false), (30, 31, [V], false), (31, 32, none, true)))
+    at(0pt, 0pt, rect(width: 32 * u, height: 2 * h, stroke: 1.2pt))
   })
 })
 

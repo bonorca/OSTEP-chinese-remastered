@@ -13,6 +13,10 @@
 #let body-top = 66pt
 #let body-bottom = 596pt
 #let foot-y = 626pt           // 页脚基线
+// 页脚：左边是译本仓库地址，版权放在右边剩下的空间里居中（三段放不下一行，原书左边的版本号去掉）
+#let repo-url = "https://github.com/bonorca/OSTEP-chinese-remastered"
+#let repo-link = link(repo-url, text(fill: black)[github.com/bonorca/OSTEP-chinese-remastered])
+#let foot-line(copy) = text(size: 8pt)[#repo-link #h(1fr) #copy #h(1fr)]
 
 // 原书用的是“假小型大写”：大写字母 9pt，小写字母改成大写 7.2pt
 #let fsc(s) = for c in s.clusters() {
@@ -187,8 +191,7 @@
       } else {
         at(head-y, [#short #h(1fr) #page-no()])
         place(top + left, dx: margin-x, dy: head-y + 3.5pt, line(length: text-width, stroke: 0.4pt))
-        at(foot-y, text(size: 8pt)[
-          #fsc("Operating Systems [Version " + version + "]") #h(1fr) #fsc("© " + years + ", Arpaci-Dusseau")])
+        at(foot-y, foot-line(fsc("© " + years + ", Arpaci-Dusseau")))
       }
     },
   )

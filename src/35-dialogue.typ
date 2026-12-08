@@ -22,8 +22,7 @@
     } else if p > 3 {
       at(head-y, [#short #h(1fr) #page-no()])
       place(top + left, dx: margin-x, dy: head-y + 3.5pt, line(length: text-width, stroke: 0.4pt))
-      at(foot-y, text(size: 8pt)[
-        #fsc("Operating Systems [Version 1.10]") #h(1fr) #fsc("© " + years + ", Arpaci-Dusseau")])
+      at(foot-y, foot-line(fsc("© " + years + ", Arpaci-Dusseau")))
     }
   },
 )
