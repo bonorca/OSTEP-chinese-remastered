@@ -138,8 +138,8 @@
       place(top + left, line(start: (px(f), y), end: (px(f), T + H), stroke: (thickness: 0.5pt, dash: "dashed")))
       at(px(f) - 70pt, y - 11pt, box(width: 64pt, align(right, lab)))
     }
-    let pts = range(1, 200).map(i => {
-      let f = 0.01 + (0.991 - 0.01) * calc.pow(i / 199, 0.6)
+    let pts = range(0, 400).map(i => {   // 从带宽 1%（块约 4K）画起，同原图；均匀密集采样，曲线底部才平滑
+      let f = 0.01 + (0.991 - 0.01) * i / 399
       (px(f), py(log2(409.6 * f / (1 - f))))
     })
     place(top + left, curve(stroke: 0.8pt + rgb("#f5a000"), curve.move(pts.at(0)), ..pts.slice(1).map(p => curve.line(p))))

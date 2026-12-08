@@ -151,7 +151,7 @@
     over: (cx, cy) => {
       place(top + left, line(start: (cx - 22pt, cy - 7pt), end: (cx - 52pt, cy - 9pt), stroke: 0.8pt))
       arrowhead((cx - 57pt, cy - 9.3pt), (cx - 22pt, cy - 7pt))
-      ctext(cx - 37pt, cy - 15pt, text(size: 5.8pt)[寻道])
+      ctext(cx - 41pt, cy - 12pt, box(fill: white, inset: (x: 0.6pt, y: 0.4pt), text(size: 5.3pt)[寻道]))   // 紧贴箭头上方，不压扇区号
     })
 })
 
@@ -175,8 +175,16 @@
   circles: three-circles, tracks: three(off: (0, 2, 4)),
   marks: ("26": "head"), arm: ((-29.5pt, 0pt), (-55pt, 62pt)),
   under: (cx, cy) => {
-    arc(cx, cy, 41pt, -10deg, 70deg, (thickness: 9pt, paint: luma(215)))
-    arc(cx, cy, 29.5pt, 50deg, 130deg, (thickness: 9pt, paint: luma(215)))
+    // 同原图：一条连续的灰带，沿中间磁道经过 22、23，然后弯进内圈，再沿 34、35、24 走（不盖住 12）
+    let n = 70
+    let pts = range(n + 1).map(i => {
+      let a = -10deg + 140deg * i / n
+      let deg = a / 1deg
+      let s = calc.clamp((deg - 36) / 26, 0, 1)
+      let r = 41pt - 11.5pt * (s * s * (3 - 2 * s))
+      (cx + r * calc.cos(a), cy + r * calc.sin(a))
+    })
+    place(top + left, curve(stroke: (thickness: 9pt, paint: luma(215)), curve.move(pts.at(0)), ..pts.slice(1).map(p => curve.line(p))))
   },
   over: (cx, cy) => ctext(cx + 6pt, cy + 70pt, [磁道偏斜：2 个块], w: 80pt)))
 

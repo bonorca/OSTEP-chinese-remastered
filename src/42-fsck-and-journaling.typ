@@ -81,8 +81,10 @@
     }
     let x = x0
     for (w, body, filled) in cells {
-      place(top + left, dx: x, dy: y0, rect(width: w, height: h, stroke: 0.5pt,
-        fill: if filled { luma(215) } else { white }))
+      // filled 为 "hl" 时表示刚写入、要突出的块：颜色更深，粗黑边（同原图）
+      place(top + left, dx: x, dy: y0, rect(width: w, height: h,
+        stroke: if filled == "hl" { 1.3pt } else { 0.5pt },
+        fill: if filled == "hl" { luma(175) } else if filled == true { luma(215) } else { white }))
       place(top + left, dx: x, dy: y0, box(width: w, height: h, inset: 1pt,
         align(center + horizon, par(leading: 2pt, justify: false, body))))
       x += w
@@ -329,7 +331,7 @@ pointer     : null
 等它们完成后，文件系统再发出 TxE 块的写入，使日志处于最终的安全状态：
 
 #diagram(jstrip([日志], ((14pt, tx[TxB][id=1], true), (26pt, [I[v2]], false), (26pt, [B[v2]], false),
-  (26pt, [Db], false), (14pt, tx[TxE][id=1], true))))
+  (26pt, [Db], false), (14pt, tx[TxE][id=1], "hl"))))
 
 这个过程的一个重要方面是磁盘提供的原子性（atomicity）保证。磁盘能保证任何 512 字节的写入要么完成，要么不发生（绝不会只写一半）；因此，为了确保 TxE 的写入是原子的，应该让它只占一个 512 字节的块。于是，我们目前更新文件系统的协议如下，三个阶段各有标注：
 

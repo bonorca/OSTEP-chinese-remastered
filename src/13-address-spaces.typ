@@ -6,8 +6,10 @@
 
 // 内存示意图里的一段：y0、h 为位置和高度，fillc 为填充，body 为说明文字
 #let seg(x, y0, w, h, body, fillc: white) = place(top + left, dx: x, dy: y0,
-  box(width: w, height: h, stroke: 0.6pt, fill: fillc, align(center + horizon,
-    if fillc == hatch { box(fill: white, inset: (x: 1.5pt, y: 1pt), body) } else { body })))
+  box(width: w, height: h, stroke: 0.6pt, fill: fillc, align(center + horizon, {
+    set par(leading: 0.35em)   // 两行标签（名称／（代码、数据等））靠紧，别压到格子边线
+    if fillc == hatch { box(fill: white, inset: (x: 1.5pt, y: 1pt), body) } else { body }
+  })))
 // 左侧的地址刻度
 #let tick(y, body, w: 30pt) = place(top + left, dx: 0pt, dy: y - 5pt,
   box(width: w, height: 10pt, align(right + horizon, body)))

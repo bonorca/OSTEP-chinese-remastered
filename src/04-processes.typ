@@ -90,49 +90,52 @@
 - #strong[状态]（status）：通常还有一些接口，用来获取进程的状态信息，比如它已经运行了多长时间，或者它处于什么状态。
 
 #fig("4.1", "加载：从程序到进程", tag: "fig1", {
-  let busy = 172pt
-  box(width: 290pt, height: 284pt, {
-    set text(font: sans, size: 7.5pt)
+  // 照原图的比例重画：CPU、内存是两个同样大的正方形，总线和两框同宽，磁盘居中挂在总线下
+  let lbl(x, y, w, body, size: 7pt) = at(x - w / 2, y, box(width: w, {
+    set par(leading: 3.4pt, first-line-indent: 0pt, justify: false)
+    align(center, text(font: sans, size: size, top-edge: "cap-height", bottom-edge: "baseline", body))
+  }))
+  let sq = 95pt
+  let bus = 135pt
+  box(width: 232pt, height: 262pt, {
     // CPU 和内存
-    at(30pt, 2pt, box(width: 82pt, align(center)[CPU]))
-    at(180pt, 2pt, box(width: 82pt, align(center)[内存]))
-    at(30pt, 14pt, rect(width: 82pt, height: 98pt, stroke: 0.6pt))
-    at(180pt, 14pt, rect(width: 82pt, height: 98pt, stroke: 0.6pt))
+    lbl(51.5pt, 1pt, 60pt, size: 8.5pt)[CPU]
+    lbl(162.3pt, 1pt, 60pt, size: 8.5pt)[内存]
+    at(4pt, 13.3pt, rect(width: sq, height: sq, stroke: 0.6pt))
+    at(114.7pt, 13.3pt, rect(width: sq, height: sq, stroke: 0.6pt))
     // 内存里的进程（虚线框）
-    at(190pt, 20pt, rect(width: 60pt, height: 74pt, stroke: dashed))
-    txt(190pt, 25pt, 60pt)[代码\ 静态数据\ 堆]
-    txt(190pt, 80pt, 60pt)[栈]
-    txt(180pt, 100pt, 82pt)[进程]
-    // 总线
-    at(0pt, busy - 2pt, rect(width: 290pt, height: 3pt, fill: black, stroke: none))
-    place(top + left, polygon(fill: black, (0pt, busy - 0.5pt), (6pt, busy - 4.5pt), (6pt, busy + 3.5pt)))
-    place(top + left, polygon(fill: black, (290pt, busy - 0.5pt), (284pt, busy - 4.5pt), (284pt, busy + 3.5pt)))
-    at(71pt, 112pt, line(length: busy - 114pt, angle: 90deg, stroke: 1pt))
-    at(221pt, 112pt, line(length: busy - 114pt, angle: 90deg, stroke: 1pt))
+    at(122.4pt, 21pt, rect(width: 47.6pt, height: 71.5pt, stroke: dashed))
+    lbl(146.2pt, 26pt, 47pt)[代码\ 静态数据\ 堆]
+    lbl(146.2pt, 82pt, 47pt)[栈]
+    lbl(162.3pt, 97pt, 60pt)[进程]
+    // 总线（两端箭头）和两根粗连线
+    at(4pt, bus - 1.4pt, rect(width: 205.3pt, height: 2.8pt, fill: black, stroke: none))
+    place(top + left, polygon(fill: black, (0pt, bus), (7pt, bus - 3.6pt), (7pt, bus + 3.6pt)))
+    place(top + left, polygon(fill: black, (213.3pt, bus), (206.3pt, bus - 3.6pt), (206.3pt, bus + 3.6pt)))
+    for x in (51.5pt, 162.3pt) { place(top + left, line(start: (x, 13.3pt + sq), end: (x, bus), stroke: 1.6pt)) }
     // 磁盘（圆柱）
-    let dx = 105pt
-    let dw = 90pt
-    let dtop = busy + 22pt
-    at(150pt, busy, line(length: 22pt, angle: 90deg, stroke: 1pt))
-    at(dx, dtop - 8pt, ellipse(width: dw, height: 16pt, stroke: 0.6pt, fill: white))
-    at(dx, dtop, line(length: 62pt, angle: 90deg, stroke: 0.6pt))
-    at(dx + dw, dtop, line(length: 62pt, angle: 90deg, stroke: 0.6pt))
-    place(top + left, dx: dx, dy: dtop + 54pt, ellipse(width: dw, height: 16pt, stroke: 0.6pt))
-    place(top + left, dx: dx + 0.5pt, dy: dtop + 40pt, rect(width: dw - 1pt, height: 22pt, fill: white, stroke: none))
-    place(top + left, dx: dx, dy: dtop + 54pt, box(width: dw, height: 8pt, clip: true,
-      move(dy: 0pt, ellipse(width: dw, height: 16pt, stroke: 0.6pt))))
+    let cx = 106.9pt
+    let dw = 63pt
+    let eh = 20pt
+    let ty = 171pt
+    let by = 235pt
+    place(top + left, line(start: (cx, bus), end: (cx, ty - eh / 2), stroke: 1pt))
+    place(top + left, line(start: (cx - dw / 2, ty), end: (cx - dw / 2, by), stroke: 0.6pt))
+    place(top + left, line(start: (cx + dw / 2, ty), end: (cx + dw / 2, by), stroke: 0.6pt))
+    at(cx - dw / 2, ty - eh / 2, ellipse(width: dw, height: eh, stroke: 0.6pt, fill: white))
+    at(cx - dw / 2, by - eh / 2, ellipse(width: dw, height: eh, stroke: 0.6pt))
     // 磁盘上的程序（虚线框）
-    at(dx + 15pt, dtop + 8pt, rect(width: 60pt, height: 22pt, stroke: dashed))
-    txt(dx + 15pt, dtop + 12pt, 60pt)[代码\ 静态数据]
-    txt(dx + 15pt, dtop + 36pt, 60pt)[程序]
-    txt(dx, dtop + 70pt, dw, size: 7.5pt)[磁盘]
+    at(83pt, 186pt, rect(width: 48pt, height: 23pt, stroke: dashed))
+    lbl(107pt, 190pt, 47pt)[代码\ 静态数据]
+    lbl(107pt, 214pt, 47pt)[程序]
+    lbl(cx, 251pt, 50pt, size: 8.5pt)[磁盘]
     // 加载的虚线箭头：从磁盘上的程序到内存中的进程
-    let ax = 275pt
-    place(top + left, line(start: (dx + 75pt, dtop + 19pt), end: (ax, dtop + 19pt), stroke: dashed))
-    place(top + left, line(start: (ax, dtop + 19pt), end: (ax, 55pt), stroke: dashed))
-    place(top + left, line(start: (ax, 55pt), end: (256pt, 55pt), stroke: dashed))
-    place(top + left, polygon(fill: black, (252pt, 55pt), (257pt, 53pt), (257pt, 57pt)))
-    txt(200pt, dtop + 28pt, 90pt)[加载：\ 读取磁盘上的程序，\ 放进进程的地址空间]
+    let ax = 189.5pt
+    place(top + left, line(start: (131pt, 197.5pt), end: (ax, 197.5pt), stroke: dashed))
+    place(top + left, line(start: (ax, 197.5pt), end: (ax, 56.5pt), stroke: dashed))
+    place(top + left, line(start: (ax, 56.5pt), end: (178pt, 56.5pt), stroke: dashed))
+    place(top + left, polygon(fill: black, (173.5pt, 56.5pt), (179pt, 54.3pt), (179pt, 58.7pt)))
+    lbl(191pt, 206pt, 84pt)[加载：\ 读取磁盘上的程序，\ 放进进程的地址空间]
   })
 })
 

@@ -199,7 +199,7 @@ Belady（就是提出最优策略的那位）和同事发现了一个有趣的�
     for (k, v) in data.hist.enumerate() {
       if v > 0 {
         let h = v / 50 * H
-        place(top + left, dx: L + k * bw + 1.5pt, dy: H - h, rect(width: bw - 3pt, height: h, fill: c-opt, stroke: none))
+        place(top + left, dx: L + k * bw - bw / 2 + 1.5pt, dy: H - h, rect(width: bw - 3pt, height: h, fill: c-opt, stroke: none))  // 柱子居中在刻度 k 上（命中 k 次），同原图
       }
     }
     place(top + left, dx: L, dy: H + 16pt, box(width: W, align(center)[命中次数]))

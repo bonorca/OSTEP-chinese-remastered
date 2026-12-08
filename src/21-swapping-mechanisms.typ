@@ -54,7 +54,8 @@
   let h = 22pt
   let lx = 34pt
   box(width: lx + 8 * w, height: 2 * h + 34pt, {
-    set text(font: sans, size: 6.5pt)
+    set text(font: sans, size: 7pt)
+    set par(leading: 0.3em)   // 格内两行（进程 X／[VPN Y]）和左侧行名靠紧，别贴到格子边
     for i in range(4) { label-at(lx + i * w + w / 2, 4pt, [PFN #i]) }
     place(top + left, dx: 0pt, dy: 10pt, box(width: lx - 3pt, height: h, align(right + horizon)[物理\ 内存]))
     for (i, (pr, v)) in ((0, 0), (1, 2), (1, 3), (2, 0)).enumerate() { slot(lx + i * w, 10pt, w, h, pr, v) }

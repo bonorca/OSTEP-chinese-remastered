@@ -148,10 +148,11 @@ I/O 芯片下方是若干 #strong[USB]（#strong[Universal Serial Bus]，通用�
       inset: (left: 2pt), align(left + horizon)[磁盘]))
   }
   // 下边：USB 接键盘、鼠标
-  for x in (113pt, 125pt, 137pt) { vline(x, 120pt, 160pt) }
-  at(141pt, 125pt, rotate(-90deg, reflow: true)[USB])
-  boxat(106pt, 160pt, 13pt, 36pt, rotate(-90deg, reflow: true)[键盘])
-  boxat(131pt, 160pt, 13pt, 36pt, rotate(-90deg, reflow: true)[鼠标])
+  // 同原图：三条线都带向下的箭头，键盘接第 1 条，鼠标接第 2 条，第 3 条空着
+  for x in (112pt, 127pt, 142pt) { vline(x, 120pt, 156pt); head(x, 160pt, "d", s: 2.5pt) }
+  at(146pt, 125pt, rotate(-90deg, reflow: true)[USB])
+  boxat(105.5pt, 160pt, 13pt, 36pt, rotate(-90deg, reflow: true)[键盘])
+  boxat(120.5pt, 160pt, 13pt, 36pt, rotate(-90deg, reflow: true)[鼠标])
 }))
 
 = 36.2 典型设备
