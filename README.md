@@ -32,7 +32,9 @@
 
 ## 下载
 
-**整本**：[OSTEP-zh-REM.pdf](pdf/OSTEP-zh-REM.pdf)（页码连续，目录带页码，书签、跨章链接都能点）
+**整本**：
+<a href="https://github.com/bonorca/OSTEP-chinese-remastered/releases"><img src="https://img.shields.io/github/v/release/bonorca/OSTEP-chinese-remastered?label=Release&logo=github&color=green" alt="Release"/></a>
+
 
 <details>
 <summary>各章单独的 PDF</summary>
