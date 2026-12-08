@@ -175,16 +175,16 @@
   circles: three-circles, tracks: three(off: (0, 2, 4)),
   marks: ("26": "head"), arm: ((-29.5pt, 0pt), (-55pt, 62pt)),
   under: (cx, cy) => {
-    // 同原图：一条连续的灰带，沿中间磁道经过 22、23，然后弯进内圈，再沿 34、35、24 走（不盖住 12）
-    let n = 70
+    // 同原图（按原图实测）：一条连续的灰带，宽度接近磁道宽。沿中间磁道从 22 下方开始，经过 23、12，
+    // 在 12 和 34 之间平滑地拐进内圈（约 50°–82°），再沿 34、35 走到 24
+    let n = 90
     let pts = range(n + 1).map(i => {
-      let a = -10deg + 140deg * i / n
-      let deg = a / 1deg
-      let s = calc.clamp((deg - 36) / 26, 0, 1)
-      let r = 41pt - 11.5pt * (s * s * (3 - 2 * s))
+      let a = 3deg + 122deg * i / n
+      let s = calc.clamp((a / 1deg - 50) / 32, 0, 1)
+      let r = 41pt - 11.2pt * (s * s * (3 - 2 * s))
       (cx + r * calc.cos(a), cy + r * calc.sin(a))
     })
-    place(top + left, curve(stroke: (thickness: 9pt, paint: luma(215)), curve.move(pts.at(0)), ..pts.slice(1).map(p => curve.line(p))))
+    place(top + left, curve(stroke: (thickness: 10.5pt, paint: luma(215)), curve.move(pts.at(0)), ..pts.slice(1).map(p => curve.line(p))))
   },
   over: (cx, cy) => ctext(cx + 6pt, cy + 70pt, [磁道偏斜：2 个块], w: 80pt)))
 
